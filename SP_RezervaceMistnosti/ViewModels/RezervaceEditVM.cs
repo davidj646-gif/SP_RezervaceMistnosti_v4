@@ -43,7 +43,11 @@ namespace SP_RezervaceMistnosti.ViewModels
             Zamestnanci = new(Globals.context.Zamestnanci.AsNoTracking()
                 .OrderBy(z => z.Prijmeni).ThenBy(z => z.Jmeno).ThenBy(z => z.ZamestnanciId).ToList());
             VybranyZamestnanec = Zamestnanci.FirstOrDefault(z => z.ZamestnanciId == rezervace?.ZamestnanciId);
-            NacistDostupneMistnosti();
+            if (JeNova)
+                StavHledani = "Nejprve vyhledejte dostupné místnosti.";
+            else
+                NacistDostupneMistnosti();
+
             _puvodniStav = ZachytitStav();
         }
 
