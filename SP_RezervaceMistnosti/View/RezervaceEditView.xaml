@@ -123,6 +123,7 @@
                                    Style="{StaticResource FieldLabel}" VerticalAlignment="Top" Margin="0,8,0,0" />
                             <TextBox x:Name="Ucel" Grid.Row="2" Grid.Column="1" MinHeight="63" MaxLength="500"
                                      Text="{Binding Ucel, UpdateSourceTrigger=PropertyChanged}"
+                                     IsReadOnly="{Binding JeUskutecnena}"
                                      AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
                                      VerticalScrollBarVisibility="Auto" />
                         </Grid>

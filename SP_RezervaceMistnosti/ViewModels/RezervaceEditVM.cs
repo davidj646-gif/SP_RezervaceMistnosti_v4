@@ -54,6 +54,7 @@ namespace SP_RezervaceMistnosti.ViewModels
         public string Nazev { get; }
         public ICommand VyhledatCommand { get; }
         private bool JeNova => _rezervace.RezervaceId == 0;
+        public bool JeUskutecnena => !JeNova && _puvodniCasDo <= DateTime.Now;
         public ObservableCollection<Zamestnanci> Zamestnanci { get; }
         public ObservableCollection<Mistnosti> DostupneMistnosti { get; private set; } = [];
         public string StavHledani { get; private set; } = string.Empty;
@@ -133,10 +134,19 @@ namespace SP_RezervaceMistnosti.ViewModels
             if (chyba is not null)
                 return chyba;
 
-            // Zákaz přesunutí uskutečněné rezervace do budoucnosti.
             var nyni = DateTime.Now;
-            if (!JeNova && _puvodniCasDo <= nyni && konec > nyni)
+            bool rezervaceSkoncila = !JeNova && _puvodniCasDo <= nyni;
+
+            // Zákaz přesunutí uskutečněné rezervace do budoucnosti.
+            if (rezervaceSkoncila && konec > nyni)
                 return "Uskutečněnou rezervaci nelze přesunout ani prodloužit do budoucnosti.";
+
+            // Zákaz změny účelu uskutečněné rezervace.
+            if (rezervaceSkoncila &&
+                !string.Equals(Ucel, _puvodniStav.Ucel, StringComparison.Ordinal))
+            {
+                return "U uskutečněné rezervace nelze měnit účel.";
+            }
 
             if (VybranaMistnost is null)
                 return "Vyhledejte dostupné místnosti a jednu vyberte.";
@@ -155,7 +165,7 @@ namespace SP_RezervaceMistnosti.ViewModels
             bool jeNova = JeNova;
             _rezervace.MistnostiId = mistnostId;
             _rezervace.ZamestnanciId = VybranyZamestnanec.ZamestnanciId;
-            _rezervace.Ucel = Ucel.Trim();
+            _rezervace.Ucel = rezervaceSkoncila ? _puvodniStav.Ucel : Ucel.Trim();
 
             _rezervace.CasOd = od;
             _rezervace.CasDo = konec;
