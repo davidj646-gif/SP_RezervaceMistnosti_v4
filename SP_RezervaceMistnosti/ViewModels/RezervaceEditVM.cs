@@ -133,6 +133,11 @@ namespace SP_RezervaceMistnosti.ViewModels
             if (chyba is not null)
                 return chyba;
 
+            // Zákaz přesunutí uskutečněné rezervace do budoucnosti.
+            var nyni = DateTime.Now;
+            if (!JeNova && _puvodniCasDo <= nyni && konec > nyni)
+                return "Uskutečněnou rezervaci nelze přesunout ani prodloužit do budoucnosti.";
+
             if (VybranaMistnost is null)
                 return "Vyhledejte dostupné místnosti a jednu vyberte.";
             if (VybranyZamestnanec is null)
